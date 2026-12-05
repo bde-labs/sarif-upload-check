@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python3 -B -m unittest discover -s tests -v
+python3 -B -m sarif_upload_check samples/valid.json
+python3 -B -m sarif_upload_check --json samples/valid.json | python3 -B -c 'import json,sys; json.load(sys.stdin)'
+status=0
+python3 -B -m sarif_upload_check samples/fail.json || status=$?
+[[ $status == 1 ]]
+status=0
+python3 -B -m sarif_upload_check samples/invalid.json || status=$?
+[[ $status == 2 ]]
+status=0
+python3 -B -m sarif_upload_check samples/array.json || status=$?
+[[ $status == 2 ]]
